@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* Brand theme carried over from the previous sponsor site (Tailwind v4 @theme) */
+@theme {
+  --color-primary: #7c3aed;
+  --color-primary-soft: #a78bfa;
+  --color-accent: #f97316;
+  --color-surface: #faf5ff;
+  --color-ink: #4c1d95;
+
+  --font-display: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

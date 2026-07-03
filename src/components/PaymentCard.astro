@@ -1,0 +1,45 @@
+---
+import type { Lang, PaymentChannel } from '../data/types'
+
+interface Props {
+  channel: PaymentChannel
+  lang: Lang
+}
+
+const { channel, lang } = Astro.props
+const name = channel.name[lang]
+const desc = channel.desc?.[lang]
+---
+
+{
+  channel.kind === 'link' && channel.url && (
+    <a
+      href={channel.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="group flex flex-col gap-1 rounded-xl border border-primary-soft/40 bg-white p-4 shadow-sm transition hover:border-primary hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <span class="font-display font-semibold text-ink">{name}</span>
+      {desc && <span class="text-sm text-ink/60">{desc}</span>}
+    </a>
+  )
+}
+
+{
+  channel.kind === 'qr' && channel.image && (
+    <figure class="flex flex-col items-center gap-2 rounded-xl border border-primary-soft/40 bg-white p-4 shadow-sm">
+      <figcaption class="font-display font-semibold text-ink">{name}</figcaption>
+      <img
+        src={channel.image}
+        alt={name}
+        loading="lazy"
+        width="176"
+        height="176"
+        class="h-44 w-44 rounded-lg object-contain"
+      />
+      {channel.qrHint && (
+        <p class="max-w-[12rem] text-center text-xs text-ink/50">{channel.qrHint[lang]}</p>
+      )}
+    </figure>
+  )
+}

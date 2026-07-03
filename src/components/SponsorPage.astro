@@ -1,0 +1,139 @@
+---
+import type { Lang } from '../data/types'
+import { useTranslations } from '../i18n/utils'
+import { enabledPayments } from '../data/payments'
+import { site, social, products, amountTiers, faq } from '../data/site'
+import PaymentCard from './PaymentCard.astro'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang)
+
+const intl = enabledPayments('intl')
+const cn = enabledPayments('cn')
+
+const groups = [
+  { key: 'intl', label: t('pay.intl'), items: intl },
+  { key: 'cn', label: t('pay.cn'), items: cn },
+] as const
+---
+
+<main class="mx-auto flex max-w-2xl flex-col gap-12 px-5 py-14">
+  <!-- Hero -->
+  <header class="flex flex-col items-center gap-4 text-center">
+    <img
+      src={site.avatar}
+      alt={site.name}
+      width="88"
+      height="88"
+      class="h-22 w-22 rounded-full border-2 border-primary-soft"
+    />
+    <div>
+      <h1 class="font-display text-2xl font-bold text-ink">{site.name}</h1>
+      <p class="mt-1 text-primary">{t('hero.tagline')}</p>
+    </div>
+    <p class="max-w-md text-ink/70">{t('hero.body')}</p>
+    <a
+      href="#pay"
+      class="rounded-full bg-primary px-6 py-3 font-display font-semibold text-white shadow transition hover:bg-primary/90"
+    >
+      {t('hero.cta')}
+    </a>
+  </header>
+
+  <!-- Amount suggestion -->
+  <section class="flex flex-col items-center gap-3 text-center">
+    <h2 class="font-display text-lg font-semibold text-ink">{t('amount.title')}</h2>
+    <div class="flex flex-wrap justify-center gap-2">
+      {
+        amountTiers.map((tier) => (
+          <span class="rounded-lg border border-primary-soft/50 bg-white px-4 py-2 font-display font-semibold text-primary">
+            {lang === 'zh-cn' ? tier.cn : tier.intl}
+          </span>
+        ))
+      }
+    </div>
+    <p class="text-sm text-ink/50">{t('amount.custom')}</p>
+  </section>
+
+  <!-- Support impact -->
+  <section class="rounded-2xl bg-white p-6 text-center shadow-sm">
+    <h2 class="font-display text-lg font-semibold text-ink">{t('impact.title')}</h2>
+    <p class="mt-2 text-ink/70">{t('impact.body')}</p>
+  </section>
+
+  <!-- Payment groups -->
+  <section id="pay" class="flex flex-col gap-8">
+    {
+      groups.map((g) => (
+        <div class="flex flex-col gap-3">
+          <h2 class="font-display text-sm font-semibold uppercase tracking-wide text-ink/50">
+            {g.label}
+          </h2>
+          {g.items.length > 0 ? (
+            <div class="grid gap-3 sm:grid-cols-2">
+              {g.items.map((channel) => (
+                <PaymentCard channel={channel} lang={lang} />
+              ))}
+            </div>
+          ) : (
+            <p class="text-sm text-ink/40">{t('pay.empty')}</p>
+          )}
+        </div>
+      ))
+    }
+  </section>
+
+  <!-- Supporter wall (SponsorKit SVG injected in a later phase; graceful placeholder for now) -->
+  <section class="flex flex-col items-center gap-3 text-center">
+    <h2 class="font-display text-lg font-semibold text-ink">{t('wall.title')}</h2>
+    <p class="text-sm text-ink/40">— coming soon —</p>
+  </section>
+
+  <!-- Trust signals -->
+  <section class="flex flex-col items-center gap-3 text-center">
+    <h2 class="font-display text-lg font-semibold text-ink">{t('trust.title')}</h2>
+    <div class="flex flex-wrap justify-center gap-3">
+      {
+        social.map((s) => (
+          <a
+            href={s.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-primary underline-offset-2 hover:underline"
+          >
+            {s.label}
+          </a>
+        ))
+      }
+    </div>
+    <div class="flex flex-wrap justify-center gap-3 text-sm text-ink/60">
+      {
+        products.map((p) => (
+          <a href={p.url} target="_blank" rel="noopener noreferrer" class="hover:text-primary">
+            {p.name}
+          </a>
+        ))
+      }
+    </div>
+    <p class="text-xs text-ink/40">{t('trust.noSignup')}</p>
+  </section>
+
+  <!-- FAQ -->
+  <section class="flex flex-col gap-2">
+    <h2 class="font-display text-lg font-semibold text-ink">{t('faq.title')}</h2>
+    {
+      faq.map((item) => (
+        <details class="rounded-lg border border-primary-soft/30 bg-white p-4">
+          <summary class="cursor-pointer font-display font-semibold text-ink">{item.q[lang]}</summary>
+          <p class="mt-2 text-sm text-ink/70">{item.a[lang]}</p>
+        </details>
+      ))
+    }
+  </section>
+
+  <footer class="pt-4 text-center text-sm text-ink/50">{t('footer.cta')} 💜</footer>
+</main>
