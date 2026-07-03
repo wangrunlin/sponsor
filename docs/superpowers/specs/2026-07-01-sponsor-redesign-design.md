@@ -3,7 +3,8 @@
 - 日期：2026-07-01
 - 域名：https://sponsor.alin.run （同时经 wangrunlin.com/sponsor/ 入口）
 - 仓库：wangrunlin/sponsor
-- 状态：设计已获用户确认，待最终 spec review，之后进入 writing-plans
+- 状态：设计已获用户确认；实现计划已生成
+- 修订：2026-07-03 采纳两处技术修正——(1) Astro 7 用 `@tailwindcss/vite` + Tailwind v4（`@astrojs/tailwind` 不支持 Astro 7）；(2) 支持者墙用 GitHub Sponsors + 爱发电双源（SponsorKit 17 无原生 Ko-fi provider），Ko-fi 仅作支付入口
 
 ## 1. 背景与目标
 
@@ -47,7 +48,7 @@
 
 ### 选定方案：纯静态 Astro 站，无运行时后端
 - 所有支付方式 = 托管支付链接 / 无代码嵌入按钮 / 二维码图片，前端不放任何密钥、不需要 webhook。
-- 支持者墙 = SponsorKit 在**构建时**从多来源（GitHub Sponsors、爱发电、Ko-fi）聚合生成 `sponsors.svg` / `sponsors.json`；由独立 GitHub Action（定时 + 手动触发）生成并提交产物到仓库；页面静态引用该产物。token 仅存于 GitHub Actions Secrets，不进前端、不进 Cloudflare 构建。
+- 支持者墙 = SponsorKit 在**构建时**从 GitHub Sponsors + 爱发电两个来源聚合生成 `sponsors.svg` / `sponsors.json`（SponsorKit 17 无原生 Ko-fi provider，故 Ko-fi 仅作支付入口、不上墙）；由独立 GitHub Action（定时 + 手动触发）生成并提交产物到仓库；页面静态引用该产物。token 仅存于 GitHub Actions Secrets，不进前端、不进 Cloudflare 构建。
 - 部署 Cloudflare Pages（与 alin.run 系列域名统一；sponsor.alin.run 本就在 Cloudflare 后面，迁移干净）。
 
 ### 被否决的备选（决策记录）
@@ -58,7 +59,7 @@
 
 ## 4. 技术栈
 - Astro 7（最新稳定），TypeScript。
-- Tailwind CSS（**构建期生成**，经 `@astrojs/tailwind` 或 Vite 集成，弃用运行时 CDN）。
+- Tailwind CSS v4（**构建期生成**，用 `@tailwindcss/vite` 插件集成；不用 `@astrojs/tailwind`，其 peerDeps 仅支持 Astro 3/4/5 + Tailwind v3，不兼容 Astro 7）。弃用运行时 CDN。
 - Astro i18n：`en`（默认，不带前缀）+ `zh-cn`。
 - `@astrojs/sitemap`（生成 sitemap）。
 - SponsorKit（antfu-collective）：多来源赞助者图片生成。
@@ -92,7 +93,7 @@
 2. 金额建议：3-4 档预设（对海外 $5/$15/$50，对中文可对应 ¥18/¥50/¥128）+ 自定义说明；一次性 / 月度切换。预设仅作引导锚定，点击后进入对应渠道。
 3. 「你的支持用于什么」：具体承诺（覆盖 AI 视频生成的 GPU/API 成本、保持工具对所有人免费），替代空泛感谢。
 4. 支付方式分区：🌍 国际 / 🇨🇳 国内 两组；按 `navigator.language` / Astro i18n 路由决定默认展开的组，用户可手动 EN/中文切换。
-5. 支持者墙：SponsorKit 生成的 SVG（GitHub Sponsors + 爱发电 + Ko-fi）。起步阶段可隐藏数字，仅展示头像；无数据时优雅降级为不渲染或占位文案。
+5. 支持者墙：SponsorKit 生成的 SVG（GitHub Sponsors + 爱发电两个来源）。起步阶段可隐藏数字，仅展示头像；无数据时优雅降级为不渲染或占位文案。
 6. 信任信号 + 作品：真人头像、真实身份、GitHub/X、产品链接（aivideogenerator.best、makeimg.ai 等）、安全支付徽标、「无需注册即可支付」。
 7. FAQ：手续费去哪了、资金用途、能否开发票/收据、订阅如何取消。
 
@@ -135,7 +136,7 @@
 | `LanguageSwitch` | EN/中文切换与默认分流 | Astro i18n |
 
 ### SponsorKit 集成
-- `.sponsorkitrc`（或 `sponsor.config.ts`）：配置 GitHub Sponsors + 爱发电（afdian）+ Ko-fi 来源、分层与样式。
+- `sponsor.config.ts`：配置 GitHub Sponsors + 爱发电（afdian）两个来源、分层与样式（SponsorKit 17 无原生 Ko-fi provider；若确需 Ko-fi 会员上墙，需在 `onSponsorsFetched` 自定义注入，作为后续增强）。
 - `.github/workflows/sponsors.yml`：`schedule`（如每日）+ `workflow_dispatch` 触发；运行 SponsorKit 生成 `public/sponsors.svg` + `public/sponsors.json`，`git commit` 回仓库。
 - Secrets：`SPONSORKIT_GITHUB_TOKEN`、`SPONSORKIT_AFDIAN_USER_ID` / `SPONSORKIT_AFDIAN_TOKEN` 等，仅存 GitHub Actions Secrets。
 - 生成失败时保留上一版已提交的 SVG，页面不受影响。
